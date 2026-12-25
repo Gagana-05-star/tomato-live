@@ -19,3 +19,5 @@ Order dispatch and live tracking backend: Express, PostgreSQL, Redis.
 
 ## Limits
 Prices come from the client (no menu table). No rate limiting, batching or surge.
+Live: https://tomato-live-9jn3.onrender.com (docs at /docs)
+The free server may take about a minute to wake up.

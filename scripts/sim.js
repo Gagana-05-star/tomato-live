@@ -14,7 +14,7 @@ const { call, actors, ping, readyOrder, sleep } = require('./lib');
         await call(`/api/orders/${f.order_id}/status`, { token: r.token, body: { status } }); }, 5000);
     }
   };
-  const loop = async (r) => { while (done.size < 200) { await step(r); await sleep(5000); } };
+  const loop = async (r) => { while (done.size < 200 && process.uptime() < 600) { await step(r); await sleep(5000); } };
   const riders = Promise.all(a.riders.map(loop));
   for (const c of a.customers) await readyOrder(c, a.restaurants[0]);
   await riders;

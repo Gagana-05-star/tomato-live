@@ -2,11 +2,20 @@ const crypto = require('crypto');
 const BASE = process.env.BASE_URL || 'http://localhost:3000';
 const here = { lat: 12.97, lng: 77.59 };
 async function call(path, { token, body, headers = {} } = {}) {
-  const res = await fetch(BASE + path, { method: body === undefined ? 'GET' : 'POST',
-    headers: { 'content-type': 'application/json', ...(token && { authorization: `Bearer ${token}` }), ...headers },
-    body: typeof body === 'string' || body === undefined ? body : JSON.stringify(body) });
-  const text = await res.text();
-  return { status: res.status, data: text ? JSON.parse(text) : null };
+  for (let attempt = 1; ; attempt++) {
+    try {
+      const res = await fetch(BASE + path, { method: body === undefined ? 'GET' : 'POST',
+        headers: { 'content-type': 'application/json', ...(token && { authorization: `Bearer ${token}` }), ...headers },
+        body: typeof body === 'string' || body === undefined ? body : JSON.stringify(body) });
+      if ([502, 503, 504].includes(res.status)) throw new Error(`server busy ${res.status}`);
+      const text = await res.text();
+      return { status: res.status, data: text ? JSON.parse(text) : null };
+    } catch (e) {
+      if (attempt === 5) throw e;
+      console.log('retrying', path, e.cause?.code || e.message);
+      await new Promise((r) => setTimeout(r, 1000 * attempt));
+    }
+  }
 }
 const actors = async (riders, customers) => (await call('/api/eval/actors',
   { body: { riders, restaurants: 1, customers, near: here, rider_capacity: 2 } })).data;
