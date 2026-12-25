@@ -1,0 +1,20 @@
+services:
+  app:
+    build: .
+    ports: ["3000:3000"]
+    environment:
+      DATABASE_URL: postgres://postgres:pg@db:5432/postgres
+      REDIS_URL: redis://redis:6379
+      JWT_SECRET: local-dev-only
+      WEBHOOK_SECRET: whsec_aiopen_r2_test
+      ENABLE_EVAL: "true"
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+    depends_on:
+      db: {condition: service_healthy}
+      redis: {condition: service_started}
+  db:
+    image: postgres:16
+    environment: {POSTGRES_PASSWORD: pg}
+    healthcheck: {test: ["CMD","pg_isready","-U","postgres"], interval: 2s, retries: 20}
+  redis:
+    image: redis:7

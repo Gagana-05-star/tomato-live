@@ -1,0 +1,2 @@
+{"name":"tomato-live","version":"1.0.0","scripts":{"start":"node src/server.js","sim":"node scripts/sim.js","test":"node --test test/race.test.js"},
+"engines":{"node":">=20"},"dependencies":{"express":"^5.1.0","pg":"^8.13.0","ioredis":"^5.4.0","jsonwebtoken":"^9.0.2","zod":"^3.23.0","swagger-ui-express":"^5.0.1"}}
